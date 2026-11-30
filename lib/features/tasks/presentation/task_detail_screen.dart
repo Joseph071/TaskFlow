@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'tasks_view_model.dart';
@@ -41,6 +42,95 @@ class TaskDetailScreen extends StatelessWidget {
                         ? 'Marcar como pendiente'
                         : 'Marcar como completada',
                   ),
+                ),
+                ElevatedButton(
+                  child: const Text('Editar título'),
+                  onPressed: () async {
+                    var title = task.title;
+                    final newTitle = await showDialog<String>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Editar título'),
+                        content: TextFormField(
+                          initialValue: title,
+                          decoration: const InputDecoration(
+                            labelText: 'Título',
+                          ),
+                          onChanged: (value) => title = value,
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(dialogContext),
+                            child: const Text('Cancelar'),
+                          ),
+                          FilledButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, title.trim()),
+                            child: const Text('Guardar'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (!context.mounted ||
+                        newTitle == null ||
+                        newTitle.length < 3) {
+                      return;
+                    }
+                    try {
+                      await context.read<TasksViewModel>().updateTask(
+                        task.copyWith(title: newTitle),
+                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Tarea actualizada')),
+                        );
+                      }
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('No se pudo actualizar'),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                ),
+                TextButton(
+                  child: const Text('Eliminar tarea'),
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Eliminar tarea'),
+                        content: Text('¿Eliminar ${task.title}?'),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: const Text('Cancelar'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: const Text('Eliminar'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (!context.mounted || confirmed != true) return;
+                    try {
+                      await context.read<TasksViewModel>().deleteTask(task.id);
+                      if (context.mounted) context.pop();
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('No se pudo eliminar la tarea'),
+                          ),
+                        );
+                      }
+                    }
+                  },
                 ),
               ],
             ),

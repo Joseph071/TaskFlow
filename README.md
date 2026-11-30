@@ -33,7 +33,7 @@ El formulario usa `TaskDraft` para devolver el título, la descripción, la prio
 
 - **Lista.** Muestra el título, la prioridad y un icono con el estado de cada tarea. Permite actualizar desde la barra superior o deslizando hacia abajo. El botón **Nueva tarea** abre el formulario.
 - **Detalle.** Muestra la información de la tarea seleccionada y permite marcarla como completada o pendiente.
-- **Nueva tarea.** Valida que el título tenga al menos tres caracteres sin contar los espacios de los extremos. Permite escribir una descripción, elegir la prioridad y seleccionar una fecha opcional. Al pulsar **Guardar** con datos válidos, vuelve a la lista y muestra una confirmación. En la sesión 9 se devuelve un borrador. La creación mediante `POST` se implementará en la sesión 10.
+- **Nueva tarea.** Valida que el título tenga al menos tres caracteres sin contar los espacios de los extremos. Permite escribir una descripción, elegir la prioridad y seleccionar una fecha opcional. Al pulsar **Guardar** con datos válidos, vuelve a la lista y muestra una confirmación. El formulario envía la tarea mediante `POST` y la lista se actualiza cuando la API confirma la creación.
 
 ### Requisitos no funcionales
 
@@ -100,3 +100,8 @@ Con Internet y el filtro `userId=2`, una consulta exitosa muestra en la consola 
 | Tarea válida con fecha | Escribe un título válido, pulsa **Elegir fecha**, selecciona un día y guarda. | El formulario muestra la fecha seleccionada y la incluye en el borrador al volver a la lista. |
 | Volver sin guardar | Abre el formulario y pulsa la flecha de regreso. | La app vuelve a la lista sin mostrar una confirmación nueva. |
 | Detalle de una tarea existente | Toca una tarjeta de la lista. | Se abre el detalle de la tarea seleccionada. |
+## Sesión 10 — Crear, editar y eliminar tareas
+
+TaskFlow crea tareas con POST /todos, edita el título con PATCH /todos/{id} y pide confirmación antes de enviar DELETE /todos/{id}. La descripción y la prioridad se conservan localmente. JSONPlaceholder simula las escrituras. Al volver a consultar la API, la lista recupera los datos originales.
+
+[Capturas antes y después de crear, editar y eliminar](docs/evidencias/sesion-10/)
