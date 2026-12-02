@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:provider/provider.dart';
+
+import 'tasks_view_model.dart';
+
 class TaskDraft {
   const TaskDraft(this.title, this.description, this.priority, {this.dueDate});
 
@@ -43,7 +47,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    final model = context.read<TasksViewModel>();
+    if (model.isSaving) return;
     if (!_formKey.currentState!.validate()) return;
     final draft = TaskDraft(
       _title.text.trim(),
@@ -51,7 +57,18 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       _priority,
       dueDate: _dueDate,
     );
-    context.pop(draft);
+    try {
+      await model.createTask(draft.title, draft.description, draft.priority);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        context.pop(draft);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo crear la tarea')),
+        );
+      }
+    }
   }
 
   @override
@@ -107,7 +124,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: const Text('Guardar')),
+            FilledButton(
+              onPressed: context.watch<TasksViewModel>().isSaving
+                  ? null
+                  : _submit,
+              child: const Text('Guardar'),
+            ),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/task_failure.dart';
 import '../data/task_repository.dart';
 import '../domain/task.dart';
 
@@ -9,6 +10,7 @@ class TasksViewModel extends ChangeNotifier {
   final TaskRepository _repository;
   List<Task> _tasks = [];
   bool isLoading = false;
+  bool isSaving = false;
   String? errorMessage;
 
   List<Task> get tasks => List.unmodifiable(_tasks);
@@ -22,10 +24,13 @@ class TasksViewModel extends ChangeNotifier {
 
     try {
       _tasks = await _repository.getTasks();
+    } on TaskFailure catch (failure) {
+      _tasks = [];
+      errorMessage = failure.message;
     } catch (error) {
       _tasks = [];
-      errorMessage = 'No se pudieron cargar las tareas.';
-      debugPrint('Error al cargar tareas: $error');
+      errorMessage = 'Ocurrió un problema inesperado.';
+      debugPrint('Error inesperado: $error');
     } finally {
       isLoading = false;
       notifyListeners();
@@ -52,28 +57,38 @@ class TasksViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createTask(
-    String title,
-    String description,
-    String priority,
-  ) async {
-    final created = await _repository.createTask(title, description, priority);
-    _tasks = [..._tasks, created];
+  Future<void> _save(Future<void> Function() operation) async {
+    if (isSaving) throw const TaskFailure('Hay una operación en curso.');
+    isSaving = true;
     notifyListeners();
+    try {
+      await operation();
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 
-  Future<void> updateTask(Task task) async {
+  Future<void> createTask(String title, String description, String priority) =>
+      _save(() async {
+        final created = await _repository.createTask(
+          title,
+          description,
+          priority,
+        );
+        _tasks = [..._tasks, created];
+      });
+
+  Future<void> updateTask(Task task) => _save(() async {
     await _repository.updateTask(task);
     _tasks = [
       for (final item in _tasks)
         if (item.id == task.id) task else item,
     ];
-    notifyListeners();
-  }
+  });
 
-  Future<void> deleteTask(int id) async {
+  Future<void> deleteTask(int id) => _save(() async {
     await _repository.deleteTask(id);
     _tasks = _tasks.where((task) => task.id != id).toList();
-    notifyListeners();
-  }
+  });
 }

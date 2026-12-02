@@ -105,3 +105,9 @@ Con Internet y el filtro `userId=2`, una consulta exitosa muestra en la consola 
 TaskFlow crea tareas con POST /todos, edita el título con PATCH /todos/{id} y pide confirmación antes de enviar DELETE /todos/{id}. La descripción y la prioridad se conservan localmente. JSONPlaceholder simula las escrituras. Al volver a consultar la API, la lista recupera los datos originales.
 
 [Capturas antes y después de crear, editar y eliminar](docs/evidencias/sesion-10/)
+
+## Sesión 11 — Manejo de errores y recuperación
+
+Al actualizar sin conexión, la lista muestra «Revisa tu conexión a internet». Una ruta inexistente muestra el código HTTP recibido y una espera agotada muestra «El servidor tardó demasiado». El botón **Reintentar** vuelve a consultar las tareas. Las operaciones de escritura se bloquean mientras hay una en curso y los controles se habilitan al terminar, incluso si falla la solicitud.
+
+[Sin conexión](docs/evidencias/sesion-11/sin-conexion.png) · [Respuesta HTTP 404](docs/evidencias/sesion-11/http-404.png) · [Lista recuperada](docs/evidencias/sesion-11/recuperacion.png)
