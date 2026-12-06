@@ -6,6 +6,10 @@ import '../features/tasks/presentation/task_detail_screen.dart';
 import '../features/tasks/presentation/task_list_screen.dart';
 import '../features/tasks/presentation/task_form_screen.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:taskflow/core/settings_screen.dart';
+import 'package:taskflow/core/user_preferences.dart';
+
 final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const TaskListScreen()),
@@ -17,6 +21,13 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     GoRoute(path: '/new', builder: (context, state) => const TaskFormScreen()),
+
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => SettingsScreen(
+        preferences: UserPreferences(SharedPreferencesAsync()),
+      ),
+    ),
   ],
 );
 

@@ -32,8 +32,10 @@ El formulario usa `TaskDraft` para devolver el título, la descripción, la prio
 ### Pantallas
 
 - **Lista.** Muestra el título, la prioridad y un icono con el estado de cada tarea. Permite actualizar desde la barra superior o deslizando hacia abajo. El botón **Nueva tarea** abre el formulario.
-- **Detalle.** Muestra la información de la tarea seleccionada y permite marcarla como completada o pendiente.
-- **Nueva tarea.** Valida que el título tenga al menos tres caracteres sin contar los espacios de los extremos. Permite escribir una descripción, elegir la prioridad y seleccionar una fecha opcional. Al pulsar **Guardar** con datos válidos, vuelve a la lista y muestra una confirmación. El formulario envía la tarea mediante `POST` y la lista se actualiza cuando la API confirma la creación.
+- **Detalle.** Muestra la información de la tarea seleccionada y permite marcarla como completada o pendiente, editar su título y eliminarla con confirmación.
+- **Nueva tarea.** Valida que el título tenga al menos tres caracteres sin contar los espacios de los extremos. Permite escribir una descripción, elegir la prioridad y seleccionar una fecha opcional. Al pulsar **Guardar** con datos válidos, vuelve a la lista y muestra una confirmación. La creación se realiza mediante `POST` y la lista se actualiza cuando la API la confirma. La fecha opcional forma parte del borrador.
+
+- **Configuración.** Se abre con el engranaje de la lista. Permite guardar y recuperar el nombre mostrado.
 
 ### Requisitos no funcionales
 
@@ -96,8 +98,8 @@ Con Internet y el filtro `userId=2`, una consulta exitosa muestra en la consola 
 | --- | --- | --- |
 | Título vacío | Abre **Nueva tarea** y pulsa **Guardar** sin escribir un título. | El formulario sigue abierto y solicita un título. |
 | Título demasiado corto | Escribe `PC` y pulsa **Guardar**. | El formulario indica que el título necesita al menos tres caracteres. |
-| Tarea válida sin fecha | Escribe `Revisar laptop Dell`, elige una prioridad y pulsa **Guardar** con la fecha vacía. | La app vuelve a la lista y muestra `Formulario válido: Revisar laptop Dell`. |
-| Tarea válida con fecha | Escribe un título válido, pulsa **Elegir fecha**, selecciona un día y guarda. | El formulario muestra la fecha seleccionada y la incluye en el borrador al volver a la lista. |
+| Tarea válida sin fecha | Escribe `Revisar laptop Dell`, elige una prioridad y pulsa **Guardar** con la fecha vacía. | La app vuelve a la lista y muestra `Tarea creada`. |
+| Tarea válida con fecha | Escribe un título válido, pulsa **Elegir fecha**, selecciona un día y guarda. | El formulario muestra la fecha seleccionada antes de guardar. Tras una creación exitosa, vuelve a la lista. |
 | Volver sin guardar | Abre el formulario y pulsa la flecha de regreso. | La app vuelve a la lista sin mostrar una confirmación nueva. |
 | Detalle de una tarea existente | Toca una tarjeta de la lista. | Se abre el detalle de la tarea seleccionada. |
 ## Sesión 10 — Crear, editar y eliminar tareas
@@ -111,3 +113,24 @@ TaskFlow crea tareas con POST /todos, edita el título con PATCH /todos/{id} y p
 Al actualizar sin conexión, la lista muestra «Revisa tu conexión a internet». Una ruta inexistente muestra el código HTTP recibido y una espera agotada muestra «El servidor tardó demasiado». El botón **Reintentar** vuelve a consultar las tareas. Las operaciones de escritura se bloquean mientras hay una en curso y los controles se habilitan al terminar, incluso si falla la solicitud.
 
 [Sin conexión](docs/evidencias/sesion-11/sin-conexion.png) · [Respuesta HTTP 404](docs/evidencias/sesion-11/http-404.png) · [Lista recuperada](docs/evidencias/sesion-11/recuperacion.png)
+
+## Sesión 12 — Pruebas automatizadas
+
+Las pruebas de carga usan `FakeTaskRepository` para trabajar en memoria y simular errores sin consultar JSONPlaceholder.
+
+| Archivo | Qué comprueba |
+| --- | --- |
+| `test/task_model_test.dart` | Convierte `completed` en `isCompleted` y comprueba la prioridad por defecto. |
+| `test/tasks_view_model_test.dart` | Comprueba el estado vacío y que un fallo de carga muestre el mensaje esperado y termine la espera. |
+| `test/task_widgets_test.dart` | Verifica el mensaje del título vacío, el estado vacío de la lista y el mensaje de error con el botón **Reintentar**. |
+| `test/widget_test.dart` | Comprueba que TaskFlow inicia. |
+
+Ejecuta `flutter test` desde la raíz del proyecto. La salida sin fallos sirve como evidencia de la sesión.
+
+## Sesión 13 — Preferencia de nombre
+
+En **Mis tareas**, abre **Configuración** desde el engranaje. TaskFlow guarda el nombre en el dispositivo o perfil del navegador con `SharedPreferencesAsync`, bajo la clave `user_name`. Si todavía no hay un nombre guardado, el campo muestra **Estudiante**. El nombre es una preferencia local y la API de práctica funciona sin autenticación.
+
+1. Escribe tu nombre, pulsa **Guardar** y toma una captura al ver **Nombre guardado**.
+2. Cierra completamente la app y ejecútala de nuevo en el mismo dispositivo. Si usas la versión web, conserva el mismo perfil del navegador, la misma dirección y el mismo puerto.
+3. Abre **Configuración** de nuevo y toma una segunda captura con el nombre recuperado.
