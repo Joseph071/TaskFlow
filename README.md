@@ -1,136 +1,166 @@
 # TaskFlow
 
-TaskFlow es una aplicación Flutter para organizar tareas de un taller de reparación de computadoras. Está dirigida a técnicos y estudiantes que necesitan consultar qué actividades siguen pendientes.
+TaskFlow es una aplicación Flutter para organizar tareas de un taller de reparación de computadoras. Está dirigida a técnicos y estudiantes que necesitan saber qué actividades siguen pendientes.
 
 ## Alcance del proyecto
 
-Las tareas de recepción, diagnóstico, generación de comprobantes y sincronización pueden quedar dispersas. TaskFlow reúne estas actividades en una lista, permite consultar su detalle y cambiar su estado durante el uso de la aplicación.
+Las tareas de recepción, diagnóstico, generación de comprobantes y sincronización pueden quedar dispersas. TaskFlow reúne estas actividades en una lista y permite consultar su detalle, crear tareas, editar su título y eliminarlas con confirmación.
 
 ### Historias de usuario y criterios de aceptación
 
 | Historia de usuario | Criterio de aceptación |
 | --- | --- |
 | Como técnico, quiero listar mis tareas para saber qué debo hacer. | La lista muestra el título, la prioridad y el estado de cada tarea. |
-| Como técnico, quiero abrir una tarea para leer su descripción. | Al tocar una tarjeta, se abre el detalle de esa tarea con descripción, prioridad, estado y usuario. |
-| Como técnico, quiero crear una tarea para registrar un pendiente. | El formulario guarda una tarea válida y esta aparece en la lista. |
-| Como técnico, quiero editar una tarea para corregir sus datos. | Los cambios guardados aparecen en la lista y en el detalle. |
-| Como técnico, quiero eliminar una tarea terminada para limpiar la lista. | Después de confirmar la eliminación, la tarea desaparece de la lista. |
+| Como técnico, quiero abrir una tarea para leer su descripción. | Al tocar una tarjeta, se abre el detalle correspondiente con descripción, prioridad, estado y usuario. |
+| Como técnico, quiero crear una tarea para registrar un pendiente. | Tras enviar un formulario válido y recibir una respuesta exitosa, la tarea aparece en la lista. |
+| Como técnico, quiero editar el título de una tarea para corregirlo. | El título actualizado aparece en la lista y en el detalle. |
+| Como técnico, quiero eliminar una tarea para limpiar la lista. | Después de confirmar y recibir una respuesta exitosa, la tarea desaparece de la lista. |
 
 ### Modelo de datos
 
 | Campo de `Task` | Tipo | Descripción |
 | --- | --- | --- |
-| `id` | `int` | Identificador único de la tarea. |
+| `id` | `int` | Identificador de la tarea. |
 | `title` | `String` | Título de la tarea. |
 | `description` | `String` | Descripción de la tarea. |
-| `priority` | `String` | Prioridad. En las tareas del taller puede ser Alta, Media o Baja. |
+| `priority` | `String` | Prioridad seleccionada en el formulario. |
 | `isCompleted` | `bool` | Indica si la tarea está completada. |
 | `userId` | `int` | Identificador del usuario asociado. |
 
-El formulario usa `TaskDraft` para devolver el título, la descripción, la prioridad y una fecha opcional (`dueDate`, de tipo `DateTime?`).
+El formulario devuelve un `TaskDraft` con el título, la descripción, la prioridad y una fecha opcional (`dueDate`, de tipo `DateTime?`). La fecha se usa en el borrador del formulario.
 
 ### Pantallas
 
-- **Lista.** Muestra el título, la prioridad y un icono con el estado de cada tarea. Permite actualizar desde la barra superior o deslizando hacia abajo. El botón **Nueva tarea** abre el formulario.
-- **Detalle.** Muestra la información de la tarea seleccionada y permite marcarla como completada o pendiente, editar su título y eliminarla con confirmación.
-- **Nueva tarea.** Valida que el título tenga al menos tres caracteres sin contar los espacios de los extremos. Permite escribir una descripción, elegir la prioridad y seleccionar una fecha opcional. Al pulsar **Guardar** con datos válidos, vuelve a la lista y muestra una confirmación. La creación se realiza mediante `POST` y la lista se actualiza cuando la API la confirma. La fecha opcional forma parte del borrador.
+- **Lista.** Muestra el título, la prioridad y el estado de cada tarea. Se puede actualizar desde la barra superior o deslizando hacia abajo. Desde aquí se abre el formulario, el detalle o la configuración.
+- **Detalle.** Muestra la información de la tarea seleccionada. Permite cambiar su estado en memoria, editar el título y eliminarla con confirmación. Si el identificador es inválido o inexistente, muestra un mensaje.
+- **Nueva tarea.** Valida que el título tenga al menos tres caracteres después de quitar los espacios de los extremos. Permite escribir una descripción, elegir la prioridad y seleccionar una fecha opcional.
+- **Configuración.** Permite guardar y recuperar el nombre mostrado en el dispositivo.
 
-- **Configuración.** Se abre con el engranaje de la lista. Permite guardar y recuperar el nombre mostrado.
+## Requisitos
 
-### Requisitos no funcionales
+- Git para clonar el repositorio.
+- Flutter SDK disponible en la terminal.
+- Android SDK y un emulador Android o un teléfono Android con depuración USB habilitada.
+- Conexión a Internet para descargar dependencias y consultar la API de práctica.
 
-- La navegación debe usar textos comprensibles.
-- Si el ID de una tarea es inválido o inexistente, la app debe mostrar un mensaje.
+## Instalación
 
-## API de tareas
+Clona el repositorio, entra en la carpeta y descarga las dependencias.
 
-TaskFlow usa Dio para consultar las tareas de prueba de JSONPlaceholder mediante `GET` por HTTPS.
-
-```text
-https://jsonplaceholder.typicode.com/todos?userId=2
+```sh
+git clone https://github.com/Joseph071/TaskFlow.git
+cd TaskFlow
+flutter pub get
 ```
 
-El parámetro `userId=2` filtra las tareas del usuario 2. La API devuelve `id`, `title`, `completed` y `userId`. El método `Task.fromJson` convierte `completed` en `isCompleted` y usa los siguientes valores cuando faltan campos.
+Inicia el emulador o conecta el teléfono. Comprueba que Flutter detecta el dispositivo y ejecuta la app.
 
-| Campo | Valor por defecto |
+```sh
+flutter devices
+flutter run
+```
+
+Si Flutter muestra varios dispositivos, elige el emulador o teléfono Android. Al abrir TaskFlow con Internet, debe aparecer la lista de tareas de prueba. Toca una tarjeta para comprobar que se abre su detalle.
+
+## Arquitectura
+
+```text
+Pantallas → TasksViewModel → TaskRepository
+                                  ↑ implementa
+                           RemoteTaskRepository → TaskApiService → JSONPlaceholder
+```
+
+Las pantallas muestran el estado de la interfaz y delegan las acciones en `TasksViewModel`. El ViewModel coordina las operaciones a través de `TaskRepository`. En la app, `RemoteTaskRepository` usa `TaskApiService` para consultar la API y actualizar los datos en memoria.
+
+| Archivo o carpeta | Responsabilidad |
 | --- | --- |
-| `description` | `Sin descripción (API)` |
-| `priority` | `Sin prioridad (API)` |
+| `lib/main.dart` | Punto de entrada y configuración de las dependencias de la app. |
+| `lib/app/taskflow_app.dart` | Configuración de la app y sus rutas. |
+| `lib/features/tasks/domain/task.dart` | Modelo `Task` y conversión desde JSON. |
+| `lib/features/tasks/presentation/` | Lista, detalle, formulario, controles de búsqueda y `TasksViewModel`. |
+| `lib/features/tasks/data/task_repository.dart` | Contrato para consultar y modificar tareas. |
+| `lib/features/tasks/data/remote_task_repository.dart` | Implementación del repositorio que usa la API y traduce errores de carga. |
+| `lib/features/tasks/data/task_api_service.dart` | Solicitudes HTTP mediante Dio. |
+| `lib/features/tasks/data/local_task_repository.dart` | Repositorio con cinco tareas de ejemplo para trabajar en memoria. |
+| `lib/core/` | Configuración, preferencias de usuario, tema y excepción `TaskFailure`. |
+| `test/` | Pruebas automatizadas y repositorio en memoria para pruebas. |
 
-`TaskApiService` realiza la consulta y registra el código HTTP en la consola. `RemoteTaskRepository` entrega las tareas a `TasksViewModel`, que avisa a la interfaz cuando cambia el estado de la consulta.
+## API y limitaciones
 
-Marcar una tarea como completada o pendiente cambia su estado en memoria. Al actualizar la lista, la app vuelve a consultar el servidor y recupera su estado. Las cinco tareas del taller se conservan en `LocalTaskRepository` como datos de prueba.
+TaskFlow usa JSONPlaceholder con la URL base `https://jsonplaceholder.typicode.com`.
 
-### Operaciones previstas para una API propia
+| Método y ruta | Uso en TaskFlow | Cuerpo JSON |
+| --- | --- | --- |
+| `GET /todos?userId=2` | Carga las tareas del usuario de prueba. El detalle usa la tarea ya cargada. | — |
+| `POST /todos` | Crea una tarea. | `title`, `completed`, `userId` |
+| `PATCH /todos/{id}` | Actualiza una tarea existente. | `title`, `completed` |
+| `DELETE /todos/{id}` | Elimina una tarea tras la confirmación. | — |
+
+La API devuelve `id`, `title`, `completed` y `userId`. `Task.fromJson` convierte `completed` en `isCompleted`. Para los campos ausentes, usa `Sin descripción (API)` y `Sin prioridad (API)`.
+
+**JSONPlaceholder simula las escrituras.** Tras una respuesta exitosa, TaskFlow refleja el cambio en memoria. Al actualizar la lista o reiniciar la app, una nueva consulta recupera los datos originales. La descripción y la prioridad se manejan en la app. La fecha opcional queda en el borrador del formulario. El control del detalle para marcar una tarea como completada o pendiente modifica su estado en memoria.
+
+Para probar la edición y la eliminación, usa una tarea de las que se cargaron desde la API. Una tarea creada con `POST` recibe una respuesta simulada, pero ese ID puede no existir para operaciones posteriores.
+
+### Contrato previsto para una API propia
 
 | Método y ruta | Operación |
 | --- | --- |
 | `GET /tasks` | Listar tareas. |
-| `GET /tasks/:id` | Consultar el detalle de una tarea. |
+| `GET /tasks/:id` | Consultar una tarea. |
 | `POST /tasks` | Crear una tarea. |
 | `PATCH /tasks/:id` | Actualizar una tarea. |
 | `DELETE /tasks/:id` | Eliminar una tarea. |
 
-## Cómo ejecutar el proyecto
+## Flujos de uso
 
-Desde la raíz de `taskflow`, con Flutter instalado y un dispositivo o emulador disponible, ejecuta estos comandos.
+### Lista y recuperación de errores
+
+- Mientras llega la respuesta, la lista muestra un indicador de carga. Si la consulta devuelve cero tareas, muestra el estado vacío.
+- Al actualizar sin conexión, aparece un mensaje de red. Después de recuperar la conexión, pulsa **Reintentar** para volver a cargar la lista.
+- Si la API responde con un error HTTP, el mensaje incluye el código recibido. Si se agota el tiempo de espera, aparece **El servidor tardó demasiado**.
+
+### Crear, editar y eliminar
+
+1. Abre **Nueva tarea** y pulsa **Guardar** con el título vacío para comprobar la validación. Luego escribe un título válido, elige una prioridad y guarda. Comprueba que la lista muestra la nueva tarea tras la respuesta.
+2. Abre una tarea de la API, pulsa **Editar título** y guarda un título válido. Comprueba el resultado en el detalle y en la lista.
+3. Pulsa **Eliminar** y selecciona **Cancelar** para comprobar que la tarea sigue visible. Abre de nuevo el diálogo y confirma. Tras una respuesta exitosa, la app vuelve a la lista.
+4. Las acciones de escritura se bloquean mientras hay una operación en curso. Si falla, la app muestra un mensaje de error.
+
+### Preferencia de nombre
+
+En **Mis tareas**, abre **Configuración** desde el engranaje. Escribe tu nombre y pulsa **Guardar**. Cierra la app, ábrela de nuevo en el mismo dispositivo y comprueba que el nombre se recupera. TaskFlow guarda esta preferencia con `SharedPreferencesAsync` bajo la clave `user_name`. El valor inicial es **Estudiante**.
+
+### Búsqueda y filtro
+
+Escribe parte de un título para buscar sin distinguir mayúsculas y minúsculas. Activa **Solo pendientes** para combinar ambos criterios. Si ninguna tarea coincide, la lista muestra un mensaje de búsqueda sin resultados. Borra el texto y desactiva el filtro para recuperar la lista completa.
+
+## Pruebas y comprobaciones
+
+Desde la raíz del repositorio, ejecuta:
 
 ```sh
-flutter pub get
-flutter run
+dart format lib test
+flutter analyze
+flutter test
+git diff --check
 ```
 
-Con Internet y el filtro `userId=2`, una consulta exitosa muestra en la consola `GET /todos?userId=2 → HTTP 200`.
-
-## Sesión 8 — Estados de la lista remota
-
-| Estado | Cómo probarlo | Resultado esperado |
-| --- | --- | --- |
-| Carga | Pulsa el icono de actualizar. Si la respuesta es muy rápida, reduce la velocidad de red del emulador. | Aparece un indicador mientras se espera la respuesta. |
-| Datos | Abre la app con Internet y `userId=2`, y toca una tarjeta. | Aparece la lista remota y se abre el detalle de la tarea seleccionada. |
-| Vacío | Cambia temporalmente `userId` a `9999` en `task_api_service.dart` y reinicia la app. Restaura el valor `2` al terminar. | Aparece el mensaje de lista vacía y el botón **Actualizar**. |
-| Error | Desconecta Internet en el emulador y pulsa el icono de actualizar. | Aparece el mensaje de error y el botón **Reintentar**. |
-| Recuperación | Reconecta Internet y pulsa **Reintentar**. | La lista remota vuelve a aparecer sin reiniciar la app. |
-
-## Sesión 9 — Formulario de nueva tarea
-
-| Caso | Cómo probarlo | Resultado esperado |
-| --- | --- | --- |
-| Título vacío | Abre **Nueva tarea** y pulsa **Guardar** sin escribir un título. | El formulario sigue abierto y solicita un título. |
-| Título demasiado corto | Escribe `PC` y pulsa **Guardar**. | El formulario indica que el título necesita al menos tres caracteres. |
-| Tarea válida sin fecha | Escribe `Revisar laptop Dell`, elige una prioridad y pulsa **Guardar** con la fecha vacía. | La app vuelve a la lista y muestra `Tarea creada`. |
-| Tarea válida con fecha | Escribe un título válido, pulsa **Elegir fecha**, selecciona un día y guarda. | El formulario muestra la fecha seleccionada antes de guardar. Tras una creación exitosa, vuelve a la lista. |
-| Volver sin guardar | Abre el formulario y pulsa la flecha de regreso. | La app vuelve a la lista sin mostrar una confirmación nueva. |
-| Detalle de una tarea existente | Toca una tarjeta de la lista. | Se abre el detalle de la tarea seleccionada. |
-## Sesión 10 — Crear, editar y eliminar tareas
-
-TaskFlow crea tareas con POST /todos, edita el título con PATCH /todos/{id} y pide confirmación antes de enviar DELETE /todos/{id}. La descripción y la prioridad se conservan localmente. JSONPlaceholder simula las escrituras. Al volver a consultar la API, la lista recupera los datos originales.
-
-[Capturas antes y después de crear, editar y eliminar](docs/evidencias/sesion-10/)
-
-## Sesión 11 — Manejo de errores y recuperación
-
-Al actualizar sin conexión, la lista muestra «Revisa tu conexión a internet». Una ruta inexistente muestra el código HTTP recibido y una espera agotada muestra «El servidor tardó demasiado». El botón **Reintentar** vuelve a consultar las tareas. Las operaciones de escritura se bloquean mientras hay una en curso y los controles se habilitan al terminar, incluso si falla la solicitud.
-
-[Sin conexión](docs/evidencias/sesion-11/sin-conexion.png) · [Respuesta HTTP 404](docs/evidencias/sesion-11/http-404.png) · [Lista recuperada](docs/evidencias/sesion-11/recuperacion.png)
-
-## Sesión 12 — Pruebas automatizadas
-
-Las pruebas de carga usan `FakeTaskRepository` para trabajar en memoria y simular errores sin consultar JSONPlaceholder.
+Las pruebas de carga usan `FakeTaskRepository` para trabajar con datos en memoria y simular fallos sin consultar JSONPlaceholder.
 
 | Archivo | Qué comprueba |
 | --- | --- |
-| `test/task_model_test.dart` | Convierte `completed` en `isCompleted` y comprueba la prioridad por defecto. |
-| `test/tasks_view_model_test.dart` | Comprueba el estado vacío y que un fallo de carga muestre el mensaje esperado y termine la espera. |
-| `test/task_widgets_test.dart` | Verifica el mensaje del título vacío, el estado vacío de la lista y el mensaje de error con el botón **Reintentar**. |
-| `test/widget_test.dart` | Comprueba que TaskFlow inicia. |
+| `test/task_model_test.dart` | Conversión de `completed` y prioridad por defecto. |
+| `test/tasks_view_model_test.dart` | Estado vacío y mensaje de error al fallar la carga. |
+| `test/task_widgets_test.dart` | Validación del título vacío, estado vacío y error con botón **Reintentar**. |
+| `test/widget_test.dart` | Inicio de TaskFlow. |
 
-Ejecuta `flutter test` desde la raíz del proyecto. La salida sin fallos sirve como evidencia de la sesión.
+## Capturas
 
-## Sesión 13 — Preferencia de nombre
+![Pantalla de lista](docs/capturas/lista.png)
 
-En **Mis tareas**, abre **Configuración** desde el engranaje. TaskFlow guarda el nombre en el dispositivo o perfil del navegador con `SharedPreferencesAsync`, bajo la clave `user_name`. Si todavía no hay un nombre guardado, el campo muestra **Estudiante**. El nombre es una preferencia local y la API de práctica funciona sin autenticación.
+![Pantalla de detalle](docs/capturas/detalle.png)
 
-1. Escribe tu nombre, pulsa **Guardar** y toma una captura al ver **Nombre guardado**.
-2. Cierra completamente la app y ejecútala de nuevo en el mismo dispositivo. Si usas la versión web, conserva el mismo perfil del navegador, la misma dirección y el mismo puerto.
-3. Abre **Configuración** de nuevo y toma una segunda captura con el nombre recuperado.
+![Pantalla de formulario](docs/capturas/formulario.png)
+
+![Pantalla de error](docs/capturas/error.png)
