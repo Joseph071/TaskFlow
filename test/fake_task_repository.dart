@@ -5,7 +5,7 @@ import 'package:taskflow/core/task_failure.dart';
 class FakeTaskRepository implements TaskRepository {
   FakeTaskRepository(this.items, {this.loadFailure});
   final List<Task> items;
-  final TaskFailure? loadFailure;
+  TaskFailure? loadFailure;
 
   @override
   Future<List<Task>> getTasks() async {
